@@ -1,0 +1,64 @@
+import { useState } from "react";
+import * as Tone from "tone";
+
+export default function App() {
+  const [player, setPlayer] = useState(null);
+
+  async function handleFileUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const arrayBuffer = await file.arrayBuffer();
+    const blobURL = URL.createObjectURL(new Blob([arrayBuffer]));
+
+    const newPlayer = new Tone.Player(blobURL).toDestination();
+    setPlayer(newPlayer);
+  }
+
+  function playAudio() {
+    if (player) {
+      Tone.start();
+      player.start();
+    }
+  }
+
+  function stopAudio() {
+    if (player) {
+      player.stop();
+    }
+  }
+
+  return (
+    <div style={{ padding: 30, fontFamily: "Arial" }}>
+      <h1>Mini DAW – Prototype</h1>
+
+      <input type="file" accept="audio/*" onChange={handleFileUpload} />
+
+      <div style={{ marginTop: 20 }}>
+        <button onClick={playAudio} style={{ marginRight: 10 }}>
+          ▶️ Play
+        </button>
+
+        <button onClick={stopAudio}>⏹️ Stop</button>
+      </div>
+
+      {player && (
+        <div
+          style={{
+            marginTop: 40,
+            width: 200,
+            height: 30,
+            background: "#4f8cff",
+            borderRadius: 5,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: "white",
+          }}
+        >
+          Ton audio chargé
+        </div>
+      )}
+    </div>
+  );
+}
